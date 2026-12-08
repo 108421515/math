@@ -1,0 +1,524 @@
+% Compile with pdflatex (twice), or with latexmk -pdf Weighted_Strip.tex.
+% Export the global plate with:
+% pdflatex -jobname=Global_Weighted_Strip '\def\FigureOnly{1}\input{Weighted_Strip.tex}'
+\ifdefined\FigureOnly
+  \documentclass[border=5pt]{standalone}
+\else
+  \documentclass[11pt]{article}
+\fi
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns}
+\ifdefined\FigureOnly\else
+  \usepackage[a4paper,left=25mm,right=25mm,top=22mm,bottom=22mm]{geometry}
+  \usepackage{microtype}
+  \usepackage{enumitem}
+  \usepackage{caption}
+  \captionsetup{font=small,labelfont=bf,labelsep=period,margin=5mm}
+  \usepackage{fancyhdr}
+  \pagestyle{fancy}\fancyhf{}
+  \fancyhead[L]{\small\itshape Nonnegative Ollivier curvature without volume doubling}
+  \fancyhead[R]{\small\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \setlength{\headheight}{14pt}
+  \usepackage[bookmarksnumbered,hidelinks]{hyperref}
+  \hypersetup{pdftitle={Nonnegative Ollivier curvature without volume doubling on weighted graphs},
+    pdfsubject={A finite family and an infinite weighted strip of maximum degree four}}
+  \newtheorem{theorem}{Theorem}
+  \newtheorem{lemma}[theorem]{Lemma}
+  \setlist[enumerate]{leftmargin=*,label=\textup{(\roman*)},itemsep=2pt,topsep=4pt}
+  \setlength{\emergencystretch}{1em}
+\fi
+
+% BEGIN GLOBAL FIGURE
+\definecolor{stripink}{HTML}{203541}
+\definecolor{stripblue}{HTML}{205B77}
+\definecolor{striporange}{HTML}{9A471F}
+\definecolor{stripice}{HTML}{E5F0F4}
+\definecolor{stripcream}{HTML}{FAE8D9}
+\definecolor{stripgrey}{HTML}{E9EEF0}
+\definecolor{stripline}{HTML}{8A9BA1}
+\newcommand{\globalstripfigure}{%
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,
+  head/.style={anchor=west,font=\sffamily\bfseries\large,text=stripink,inner sep=0pt},
+  sub/.style={anchor=west,font=\small,text=stripink,inner sep=0pt},
+  axlab/.style={font=\footnotesize,text=stripink,inner sep=1pt},
+  rulelab/.style={midway,fill=white,inner xsep=4pt,inner ysep=0pt,font=\footnotesize},
+  rbar/.style={|-|,line width=.65pt,shorten <=0pt,shorten >=0pt},
+  root/.style={draw=stripink,fill=white,line width=.85pt}]
+
+  % Panel A. The displayed layer indices are compressed. An even number of
+  % undisplayed layers may be inserted at each marked cut, preserving parity.
+  % For J=8 one may take N=4m, a=log(3/2)/(2m), and widen 5->6 at R-1.
+  \node[head] at (0,3.36) {(a)\enspace The finite strip from one reflecting end to the other};
+  \node[sub] at (0,2.87) {All five widths are shown for \(J=8\). Paired slashes omit layers of the same width.};
+  \begin{scope}[shift={(.26,0)},x=.435cm,y=.235cm]
+    % A very pale field distinguishes balls without changing the edge set.
+    \begin{scope}
+      \clip (0,-.22)--(32,-.22)--(32,8.30)--(28,8.30)--(27,7.30)
+        --(23,7.30)--(22,6.30)--(16,6.30)--(15,5.30)
+        --(9,5.30)--(8,4.30)--(0,4.30)--cycle;
+      \fill[stripice] (0,-.24) rectangle (16,8.4);
+      \fill[stripcream] (16,-.24) rectangle (32,8.4);
+    \end{scope}
+    \foreach \s in {0,...,31}{
+      \pgfmathtruncatemacro{\n}{\s+1}
+      \pgfmathtruncatemacro{\w}{4+(\s>=9)+(\s>=16)+(\s>=23)+(\s>=28)}
+      \pgfmathtruncatemacro{\v}{4+(\n>=9)+(\n>=16)+(\n>=23)+(\n>=28)}
+      \ifnum\s<16 \def\edgecol{stripblue}\else\def\edgecol{striporange}\fi
+      \foreach \k in {0,...,\w}{
+        \ifodd\numexpr\s+\k\relax\else
+          \foreach \d in {-1,1}{
+            \pgfmathtruncatemacro{\l}{\k+\d}
+            \ifnum\l<0\relax\else\ifnum\l>\v\relax\else
+              \draw[\edgecol,line width=.53pt] (\s,\k)--(\n,\l);
+            \fi\fi
+          }
+        \fi
+      }
+    }
+    \foreach \s in {0,...,32}{
+      \pgfmathtruncatemacro{\w}{4+(\s>=9)+(\s>=16)+(\s>=23)+(\s>=28)}
+      \foreach \k in {0,...,\w}{
+        \ifodd\numexpr\s+\k\relax\else
+          \fill[stripink] (\s,\k) circle[radius=1.08pt];
+        \fi
+      }
+    }
+    % The neutral stripes denote omitted stretches, never missing edges.
+    \foreach \pos/\ww in {3.3/4,11.5/5,19.15/6,25.05/7,30.15/8}{
+      \fill[white] (\pos,-.24)--++(.32,0)--++(.60,\ww+.61)
+        --++(-.32,0)--cycle;
+      \foreach \delta in {0,.32}
+        \draw[stripline,line width=.36pt] (\pos+\delta,-.24)--++(.60,\ww+.61);
+    }
+    \foreach \s/\w/\lab in {2/4/{w=4},10/5/5,18/6/6,24/7/7,29/8/{J=8}}{
+      \node[axlab,anchor=south] at (\s,\w+.54) {$\lab$};
+    }
+    \draw[stripblue,densely dashed,line width=.5pt] (16,-.32)--(16,6.4);
+    \draw[root] (0,0) circle[radius=2.7pt];
+    \fill[stripink] (0,0) circle[radius=1.0pt];
+    \node[axlab,below right=3pt] at (-.3,-.10) {$o=(0,0)$};
+    \node[axlab,below=4pt] at (16,-.10) {$R=N/2$};
+    \node[axlab,below left=3pt] at (32.3,-.10) {$N=2R$};
+  \end{scope}
+  \draw[stripblue,rbar] (.26,-.70)--(7.22,-.70) node[rulelab] {$B(o,R)$};
+  \draw[stripink,rbar] (.26,-1.07)--(14.18,-1.07) node[rulelab] {$B(o,2R)=V(G_J)$};
+  \draw[stripline!55,line width=.45pt] (0,-1.46)--(14.50,-1.46);
+
+  % Panel B. The ribbon represents the entire half-infinite support, with
+  % width and length compressed. The displayed mesh is symbolic in this panel.
+  \node[head] at (0,-1.99) {(b)\enspace The infinite strip from a single root};
+  \node[sub] at (0,-2.48) {Each block widens from \(w_j\) to \(w_{j+1}=w_j^2\). Mesh density and distances are schematic.};
+  \begin{scope}[shift={(.26,-6.00)}]
+    \def\topedge{(0,.70) -- (1.02,.70) -- (1.16,.80) -- (1.60,.80)
+      -- (1.76,.91) -- (2.28,.91) -- (2.45,1.03) -- (3.02,1.03)
+      -- (3.19,1.16) -- (3.63,1.16) -- (3.78,1.27) -- (4.15,1.27)
+      -- (4.57,1.27) -- (4.73,1.39) -- (5.27,1.39) -- (5.45,1.48)
+      -- (6.08,1.48) -- (6.26,1.58) -- (6.86,1.58) -- (7.10,1.70)
+      -- (7.59,1.70) -- (7.80,1.84) -- (8.20,1.84) -- (8.44,1.97)
+      -- (8.88,1.97) -- (9.05,2.08) -- (9.46,2.08) -- (9.60,2.19)
+      -- (10.23,2.19) -- (10.42,2.30) -- (10.87,2.30) -- (11.10,2.43)
+      -- (11.48,2.43) -- (11.69,2.55) -- (12.00,2.55) -- (12.22,2.68)
+      -- (12.60,2.68) -- (12.82,2.81) -- (13.34,2.81) -- (13.54,2.94)
+      -- (14.15,2.94)}
+    \begin{scope}
+      \clip \topedge -- (14.15,0) -- (0,0) --cycle;
+      \fill[stripgrey] (0,0) rectangle (14.15,3.12);
+      \fill[stripice] (0,0) rectangle (6.70,3.12);
+      \fill[stripcream] (6.70,0) rectangle (9.89,3.12);
+      \fill[striporange!13] (9.15,0) rectangle (9.89,3.12);
+      \fill[pattern=north east lines,pattern color=striporange!60] (9.15,0) rectangle (9.89,3.12);
+      % A diagonal lattice texture extends through every block, including the tail.
+      \foreach \j in {-11,...,32}{
+        \draw[stripline!85,line width=.36pt] (.52*\j,-.16)--++(4.16,2.88);
+        \draw[stripline!85,line width=.36pt] (.52*\j,-.16)--++(-4.16,2.88);
+        \draw[stripline!85,line width=.36pt] (.52*\j+4.16,2.72)--++(1.04,.72);
+        \draw[stripline!85,line width=.36pt] (.52*\j-4.16,2.72)--++(-1.04,.72);
+      }
+    \end{scope}
+    \draw[stripink,line width=.64pt,-{Stealth[length=4pt]}] \topedge;
+    \draw[stripink,line width=.64pt,-{Stealth[length=4pt]}] (0,0)--(14.15,0);
+    \foreach \x/\h in {0/.70,4.15/1.27,9.89/2.19,12.97/2.81}
+      \draw[stripink,densely dotted,line width=.65pt] (\x,0)--(\x,\h);
+    \draw[stripblue,densely dashed,line width=.7pt] (6.70,-.05)--(6.70,1.61);
+    \foreach \x/\h/\t in {0/.70/{w_0=4},4.15/1.27/{w_1=16},9.89/2.19/{w_2=256},12.97/2.81/{w_3=65\,536}}
+      \node[axlab,anchor=south] at ({max(\x,.47)},\h+.12) {$\t$};
+    \node[axlab,fill=white,inner sep=2pt] at (13.79,1.19) {$\cdots$};
+    \draw[root] (0,0) circle[radius=2.7pt];
+    \fill[stripink] (0,0) circle[radius=1.0pt];
+    \node[axlab,below right=3pt] at (-.09,0) {$o,\ S_0=0$};
+    \foreach \x/\t in {4.15/S_1,6.70/R_1,9.89/{2R_1=S_2},12.97/S_3}{
+      \node[axlab,below=4pt] at (\x,0) {$\t$};
+    }
+    \draw[stripblue,rbar] (0,-.69)--(6.70,-.69) node[rulelab] {$B(o,R_1)$};
+    \draw[stripink,rbar] (0,-1.06)--(9.89,-1.06) node[rulelab] {$B(o,2R_1)$};
+  \end{scope}
+
+  \fill[stripcream] (.07,-7.72) rectangle (.48,-7.49);
+  \fill[pattern=north east lines,pattern color=striporange!80]
+    (.07,-7.72) rectangle (.48,-7.49);
+  \draw[striporange!70,line width=.4pt] (.07,-7.72) rectangle (.48,-7.49);
+  \node[sub] at (.69,-7.61) {Last \(\lfloor a_j^{-1}\rfloor\) layers of a block, shown for \(j=1\).};
+  \node[sub] at (0,-8.19) {At each large scale \(\displaystyle 2R_j=S_{j+1},\qquad
+     \frac{V_m(o,2R_j)}{V_m(o,R_j)}\ge\frac{\sqrt{w_j}}{18e}
+        \longrightarrow\infty.\)};
+\end{tikzpicture}}
+% END GLOBAL FIGURE
+
+\begin{document}
+\ifdefined\FigureOnly
+  \globalstripfigure
+\else
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries Nonnegative Ollivier curvature without\\[3pt]
+     volume doubling on weighted graphs\par}
+  \medskip
+  Yanlong Ding\\[3pt]
+  {\small School of Mathematical Sciences, University of Science and Technology of China\\
+    Hefei 230026, China\\
+    \href{mailto:dylustc@mail.ustc.edu.cn}{\texttt{dylustc@mail.ustc.edu.cn}}\par}
+\end{center}
+\begin{abstract}
+We construct a reversible random walk on a connected infinite graph of
+maximum degree four. Its transition probabilities are uniformly positive
+on edges, its reversible vertex masses lie between \(1\) and \(10^6\),
+and its half-lazy kernel has nonnegative Ollivier curvature. Nevertheless,
+at a single vertex the volume doubling ratios are unbounded, for both
+reversible measure and counting measure. The graph is a diagonal strip.
+A local redistribution of edge mass allows the strip to widen while a
+coupling keeps adjacent walkers adjacent. On a long interval of layers,
+a small axial drift then produces a large change in ball volume.
+\end{abstract}
+
+\section{The counterexamples}
+Let \(P\) be a nearest-neighbour transition kernel on a connected simple
+graph, with \(\sum_{y\sim x}P(x,y)=1\). Write \(q_{xy}=P(x,y)\) on edges,
+\(L=P-I\), and \(K=(I+P)/2\). A vertex measure \(m\) is reversible if
+\(m(x)q_{xy}=m(y)q_{yx}\). We use the combinatorial distance \(d\), the
+closed balls \(B(o,R)\), and the volume \(V_m(o,R)=\sum_{x\in B(o,R)}m(x)\).
+Nonnegative Ollivier curvature for \(K\) means that
+\[
+  W_1(K(x,\cdot),K(y,\cdot))\le d(x,y),
+\]
+where the transport cost is \(d\).
+
+\begin{theorem}\label{thm:main}
+Fix \(\varepsilon=10^{-6}\). There are connected reversible weighted
+graphs of maximum degree at most four with \(q_{xy}\ge\varepsilon\) on
+every directed edge and with the following properties.
+\begin{enumerate}
+\item\label{finite} For every sufficiently large integer \(J\), there is a finite example
+with \(1\le m\le300\,000\), a vertex \(o_J\), and an integer \(R_J\) such that
+\[
+   \frac{V_m(o_J,2R_J)}{V_m(o_J,R_J)}\ge c\sqrt J .
+\]
+\item\label{infinite} There is a single infinite example with \(1\le m\le10^6\),
+a vertex \(o\), and integers \(R_j\to\infty\) such that
+\[
+   \frac{V_m(o,2R_j)}{V_m(o,R_j)}\longrightarrow\infty .
+\]
+\end{enumerate}
+In both cases, for every edge \(x\sim y\), the one-step laws of \(P\)
+admit a coupling supported on adjacent pairs. In particular \(K\) has
+nonnegative Ollivier curvature. The constant \(c>0\) is absolute.
+\end{theorem}
+
+The edge profile determines how the walkers move across the strip.
+An axial bias sets the total mass of each layer. Choosing the width
+proportional to this mass keeps the individual vertex masses bounded.
+Figure~\ref{fig:global} shows both constructions from their common choice
+of root \(o=(0,0)\).
+
+\section{The walk on a diagonal strip}\label{sec:walk}
+For layers \(0\le s\le N\), or \(s\ge0\) in the infinite case, retain the vertices
+\[
+  (s,k),\qquad 0\le k\le w(s),\qquad k\equiv s\pmod 2 .
+\]
+Join vertices whose two coordinates both differ by one in absolute value.
+Set \(w(0)=4\). Each increment of \(w\) is zero or one, and a unit
+increment at \(s\) requires \(s\equiv w(s)\pmod2\). These rules give
+degree at most four. The interface between layers \(s\) and \(s+1\)
+has \(W_s=w(s+1)\) edges. Label an edge by the smaller of its transverse
+coordinates, so that its label \(i\) runs from \(0\) to \(W_s-1\).
+
+\begin{figure}[!t]
+ \centering\resizebox{.96\linewidth}{!}{\globalstripfigure}
+ \caption{Global geometry of the weighted strips. In (a), take \(N=4m\) and
+ \(a=\log(3/2)/(2m)\) with \(m\) sufficiently large. The change from width
+ five to six can then occur at \(R-1\). In (b), the same root serves every
+ block. The hatched layers lie in the outer ball and give the lower bound
+ in \eqref{eq:infinitevolume}.}
+ \label{fig:global}
+\end{figure}
+
+Give interface \(s\) a strictly positive probability vector \(A_s\)
+on its edge labels and extend it by zero off that interval. At each
+interior vertex require the balance
+\begin{equation}\label{eq:balance}
+ \mu_s(k):=A_{s-1,k-1}+A_{s-1,k}=A_{s,k-1}+A_{s,k}.
+\end{equation}
+At an end layer use its sole interface. Each interface edge meets a
+given incident layer exactly once, hence \(\sum_k\mu_s(k)=1\).
+Given a crossing of an interface with profile \(A\) of length \(W\),
+the probability of moving from \(k\) to \(k+1\) is
+\begin{equation}\label{eq:r}
+ r(A,k)=\frac{A_k}{A_{k-1}+A_k},\qquad 0\le k\le W.
+\end{equation}
+In particular, \(r(A,0)=1\) and \(r(A,W)=0\).
+
+At an interior layer \(s\), choose the forward direction with probability
+\(p_s\) and the backward direction with probability \(1-p_s\). At either
+end, move to the sole adjacent layer. Conditional on the interface crossed,
+use \eqref{eq:r} for the transverse step. The following criterion handles
+both the constant and the variable axial bias.
+
+\begin{lemma}\label{lem:couple}
+Suppose \(p_s\) is nonincreasing and, for each profile paired with itself
+or the next profile, the thresholds satisfy
+\begin{equation}\label{eq:interlace}
+ r(A,k)\ge r(B,k+1),\qquad r(B,k)\ge r(A,k+1)
+\end{equation}
+whenever the indicated thresholds exist. Then the one-step kernels
+started from adjacent vertices admit a coupling that preserves adjacency.
+\end{lemma}
+\begin{proof}
+At layer zero set the effective forward probability to one, and at a finite
+right endpoint set it to zero. Compare a common uniform random variable
+with the two effective forward probabilities. The walkers either move in
+the same axial direction or cross their common interface in opposite
+directions. In the first case they use consecutive interfaces, in the
+second the same interface. Their new layers are adjacent in either case.
+For the transverse moves use a second, independent common uniform
+variable. By \eqref{eq:interlace}, the upward threshold at \(k\) is at
+least as large as the one at \(k+1\). Thus the moves to
+\(k-1\) and \(k+2\) cannot occur together. Every other pair of moves
+leaves the transverse coordinates one unit apart.
+\end{proof}
+Mix this coupling equally with synchronous holding to obtain the
+curvature bound for \(K\) on edges. The triangle inequality for \(W_1\)
+extends the bound along each shortest path.
+
+\section{Widening a strip while preserving its marginals}
+For \(w\ge4\), define a reference edge profile by
+\begin{equation}\label{eq:reference}
+ b_i^{(w)}=
+ \frac{\exp[-(i/w)^2/10]}
+      {\sum_{\ell=0}^{w-1}\exp[-(\ell/w)^2/10]},\qquad 0\le i<w .
+\end{equation}
+\begin{lemma}\label{lem:widen}
+Starting from \(b^{(w)}\), one can increase the width to \(w+1\)
+and reach \(b^{(w+1)}\) after finitely many interfaces of the new width.
+The profiles satisfy \eqref{eq:balance} and \eqref{eq:interlace},
+including self-interlacing, and every positive entry of a profile of
+length \(W\) satisfies
+\begin{equation}\label{eq:profilebounds}
+                \frac{1}{100W}\le A_i\le\frac{100}{W}.
+\end{equation}
+The number of steps, including a possible parity wait, is bounded by a
+finite number \(B_w\) depending only on \(w\).
+\end{lemma}
+\begin{proof}
+Write \(u=b^{(w)}\) and \(h=u_{w-1}\). At a layer of parity \(w\),
+use the new profile
+\[
+ v_i=u_i\quad(0\le i<w-1),\qquad v_{w-1}=3h/4,\qquad v_w=h/4 .
+\]
+Only the marginal at \(k=w\) sees the split, and its value remains
+\(h\). The adjacent ratios \(u_i/u_{i-1}\)
+strictly decrease and the last exceeds \(e^{-1/10}\).
+The last two ratios of \(v\) are \(3u_{w-1}/(4u_{w-2})\) and \(1/3\),
+still in strictly decreasing order. Thus the thresholds of each
+profile strictly decrease. For the cross-comparisons, the thresholds
+agree through \(w-2\), while
+\[
+ r(v,w-1)\le r(u,w-1),\qquad
+ r(v,w)=\tfrac14<r(u,w-1),\qquad r(u,w)=r(v,w+1)=0 .
+\]
+These give \eqref{eq:interlace} across the widening interface.
+
+Fix \(W=w+1\) and write \(b=b^{(W)}\). Join \(v\) to \(b\) by
+the normalized geometric interpolation
+\[
+ u_i(\theta)=
+ \frac{v_i^{\,1-\theta}b_i^\theta}
+      {\sum_\ell v_\ell^{\,1-\theta}b_\ell^\theta},
+ \qquad 0\le\theta\le1 .
+\]
+The log-ratios of successive entries are convex combinations of the
+corresponding log-ratios of \(v\) and \(b\). Each interpolant is
+therefore strictly log-concave. For this fixed \(W\), compactness gives
+positive lower bounds for its entries and for the gaps between successive
+thresholds, including the endpoint gaps. By continuity, two probability
+vectors sufficiently close to the same interpolant interlace, each with
+itself and with the other.
+
+Subdivide the path. Between successive targets \(u,u'\), transfer mass
+between labels \(i\) and \(i+1\), from \(i=0\) to \(W-2\), setting the
+\(i\)-th entry to \(u'_i\) at step \(i\). Conservation fixes the last
+entry. At a layer of parity \(i+1\) the two labels meet at \(k=i+1\),
+so the transfer preserves \eqref{eq:balance}. Repeat the current profile
+for one interface if the parity requires it. The mass passed at step
+\(i\) has magnitude \(\big|\sum_{\ell=0}^i(u'_\ell-u_\ell)\big|\).
+Every intermediate vector thus lies within \(W\|u'-u\|_\infty\) of
+\(u\) in the sup norm.
+
+The entries of \(v\) and \(b\) lie in \([1/(8W),2/W]\), by
+\eqref{eq:reference} and the split. The interpolation denominator lies
+between \(1/8\) and \(1\), the upper bound following from H\"older's
+inequality. Thus each interpolated entry lies in \([1/(8W),16/W]\).
+Choose the subdivision fine enough that every transfer stays in the
+interlacing neighbourhood above and within \(1/(100W)\) of its old
+target. This proves positivity and \eqref{eq:profilebounds}. The
+subdivision and all parity waits are finite for each \(w\).
+\end{proof}
+
+\section{The finite family}\label{sec:finite}
+Fix \(J>4\). Choose \(0<a\le1/20\), set \(\rho=e^a\), and use the
+constant forward probability \(p=\rho/(1+\rho)\). Schedule the change
+from \(w\) to \(w+1\), \(4\le w<J\), at a layer of parity \(w\)
+within two of \(a^{-1}\log((w+1)/4)\). Choose an even terminal layer
+\(N\) within two of \(a^{-1}\log((J+1)/4)\), and put \(R=N/2\).
+Consecutive nominal locations have spacing
+\(a^{-1}\log((w+2)/(w+1))\). There are finitely many recovery times
+\(B_w\), so we may take \(a\) small enough to fit every recovery with
+ten layers to spare, to keep the first four steps at width four, and to
+ensure \(R>2J\). Fill unused interfaces with the current reference profile.
+
+While the width equals \(w\), the rounded schedule gives
+\(we^{-3a}\le4\rho^s\le(w+1)e^{3a}\). The three-layer allowance includes
+rounding and the step across a widening interface. In particular,
+\begin{equation}\label{eq:width}
+       2\rho^s\le w(s)\le8\rho^s\qquad(0\le s\le N).
+\end{equation}
+Set \(c_0=3000\). Define the mass of \((s,k)\) by
+\begin{equation}\label{eq:fmass}
+ m(s,k)=c_0\rho^s\mu_s(k)\,\tau_s,\qquad
+ \tau_0=p,\quad \tau_N=1-p,\quad \tau_s=1\quad(0<s<N).
+\end{equation}
+On the edge of interface \(s\) with label \(i\), the two directed
+stationary fluxes are \(c_0\rho^spA_{s,i}\) and
+\(c_0\rho^{s+1}(1-p)A_{s,i}\). They agree since \(\rho(1-p)=p\).
+The endpoint factors in \eqref{eq:fmass} account for reflection.
+
+For any allowed direction the transverse probability of taking a
+particular edge is its profile entry divided by the sum of at most
+two such entries. By \eqref{eq:profilebounds} it is at least
+\(1/20\,000\). Each available axial direction has probability at least
+\(1/3\), so \(q_{xy}\ge1/60\,000>\varepsilon\). At layer \(s\) one
+can compute \(\mu_s\) on an incident interface of length
+\(2\rho^s\le W\le9\rho^s\). As
+\(1/(100W)\le\mu_s(k)\le200/W\) and \(\tau_s\ge1/3\), we obtain
+\[
+          c_0/2700\le m(s,k)\le100c_0=300\,000 .
+\]
+
+Take \(o=(0,0)\). Every step changes both coordinates by one, so
+\(d(o,(s,k))\ge\max\{s,k\}\). For \(k\le s\), take \(s-k\) forward steps
+alternating between heights zero and one, then ascend for \(k\) forward
+steps. The parity rule makes \(s-k\) even. At layer \(s-h\) of the ascent
+the required height \(k-h\) is allowed since \(w(s-h)\ge w(s)-h\).
+The first four steps have width four, so \(w(s)\le s\) for \(s\ge4\).
+If \(k>s\), then \(s<4\) and \(k\le4\). Ascend at every step, alternating
+between layers zero and one for \(k-s\) steps and then moving forward
+for \(s\) steps. This path stays in the initial width-four strip. Thus
+the graph is connected and, writing \(V\) for its vertex set,
+\[
+ d(o,(s,k))=\max\{s,k\},\qquad
+ B(o,r)=\{(s,k)\in V:s\le r\}\quad(r\ge4).
+\]
+In particular, \(B(o,2R)\) contains every layer from \(R+1\) through \(2R-1\).
+Their masses follow from \(\sum_k\mu_s(k)=1\). Thus
+\begin{equation}\label{eq:finitevolume}
+ \frac{V_m(o,2R)}{V_m(o,R)}
+ \ge\frac{\sum_{s=R+1}^{2R-1}\rho^s}{\sum_{s=0}^{R}\rho^s}
+ =\frac{\rho^{R+1}(\rho^{R-1}-1)}{\rho^{R+1}-1}
+ \ge\rho^{R-1}-1 .
+\end{equation}
+Since \(\big|aR-\tfrac12\log((J+1)/4)\big|\le a\), the right-hand
+side is at least \(c\sqrt J\) for all sufficiently large \(J\). This
+proves Theorem~\ref{thm:main}\,\ref{finite}.
+
+\section{An infinite strip with a fixed centre}\label{sec:infinite}
+On the half-line of layers, let \(p_s\in[1/2,2/3]\) be nonincreasing.
+The walk reflects at layer zero. With \(p_0\) denoting the parameter
+before reflection, define
+\begin{equation}\label{eq:gamma}
+ \gamma_0=1,\qquad \gamma_{s+1}=\gamma_s\frac{p_s}{1-p_s},\qquad
+ m(s,k)=c_0\frac{\gamma_s}{1-p_s}\,\mu_s(k)
+ \begin{cases}p_0,&s=0,\\1,&s\ge1.\end{cases}
+\end{equation}
+On either side of edge \(i\) of interface \(s\) the stationary flux is
+\(c_0\gamma_{s+1}A_{s,i}\), including at the reflecting end. The
+walk is reversible, and its continuous-time chain is conservative
+because its total jump rate is one.
+
+Start with \(w_0=4\), \(S_0=0\), and set \(w_{j+1}=w_j^2\),
+\(S_{j+1}=S_j+L_j\). On \(S_j\le s<S_{j+1}\), put
+\begin{equation}\label{eq:block}
+ a_j=\frac{\log w_j}{L_j},\qquad p_s=\frac{e^{a_j}}{1+e^{a_j}},
+ \qquad 4\gamma_{S_j+t}=w_j e^{a_jt}\quad(0\le t\le L_j).
+\end{equation}
+The last identity follows from \eqref{eq:gamma} and agrees at the
+block endpoints. Choose \(L_j\) even so that
+\[
+   a_j\le1/20,\qquad a_j S_j\le1,\qquad
+   a_j\le a_{j-1}/2\ \text{ if } j\ge1 .
+\]
+For each \(w_j\le w<w_{j+1}\), widen at a layer of the required
+parity within two of the real solution to \(4\gamma_s=w+1/2\),
+using the exponential interpolation from \eqref{eq:block}.
+For fixed \(j\), the nominal spacings and the gaps at both ends
+are positive constants times \(a_j^{-1}\). By increasing \(L_j\)
+we can therefore fit all recoveries from Lemma~\ref{lem:widen} and
+keep the first four steps of the first block at width four.
+At width \(w\), rounding keeps \(4\gamma_s\) between
+\((w-\tfrac12)e^{-3a_j}\) and \((w+\tfrac12)e^{3a_j}\).
+Hence \(2\gamma_s\le w(s)\le8\gamma_s\).
+
+Lemma~\ref{lem:couple} applies because the biases decrease across
+blocks. The jump-rate bound from Section~\ref{sec:finite} still
+holds. Computing \(\mu_s\) on an interface with
+\(2\gamma_s\le W\le9\gamma_s\) and using \(1/(1-p_s)\le3\)
+in \eqref{eq:gamma} gives \(1\le m(s,k)\le900\,000<10^6\).
+The paths in Section~\ref{sec:finite} again give
+\(d(o,(s,k))=\max\{s,k\}\), so for \(r\ge4\) the ball about \(o\)
+consists of precisely the layers \(s\le r\).
+
+Put \(R_j=S_{j+1}/2\). For all large \(j\), \(S_j<R_j\) because
+\(a_jS_j\le1\) whereas \(a_jL_j=\log w_j\to\infty\).
+By \eqref{eq:gamma}, the layer mass \(M_s=\sum_k m(s,k)\) satisfies
+\(c_0\gamma_s\le M_s\le3c_0\gamma_s\), also at \(s=0\).
+Monotonicity of \(\gamma\) and the geometric sum on the current block give
+\begin{align*}
+  \sum_{s<S_j}\gamma_s
+      &\le S_j\gamma_{S_j}\le a_j^{-1}\gamma_{R_j},\\
+  \sum_{s=S_j}^{R_j}\gamma_s
+      &\le(1-e^{-a_j})^{-1}\gamma_{R_j}\le 2a_j^{-1}\gamma_{R_j}.
+\end{align*}
+It follows that \(V_m(o,R_j)\le9c_0 a_j^{-1}\gamma_{R_j}\).
+The last \(\lfloor a_j^{-1}\rfloor\) layers ending at \(S_{j+1}\)
+lie in \(B(o,2R_j)\), and each has
+\(\gamma_s\ge e^{-1}\gamma_{S_{j+1}}\) (Figure~\ref{fig:global}b).
+Since \(\lfloor a_j^{-1}\rfloor\ge (2a_j)^{-1}\),
+\begin{equation}\label{eq:infinitevolume}
+ \frac{V_m(o,2R_j)}{V_m(o,R_j)}
+ \ge \frac{1}{18e}\frac{\gamma_{S_{j+1}}}{\gamma_{R_j}}
+ = \frac{e^{a_j S_{j+1}/2}}{18e}
+ \ge \frac{\sqrt{w_j}}{18e}\longrightarrow\infty .
+\end{equation}
+This proves Theorem~\ref{thm:main}\,\ref{infinite}.
+
+% \paragraph{Counting volume and the choice of walk.}
+% If \(V_\#(o,R)=|B(o,R)|\) and \(1\le m\le\kappa\), then
+% \[
+%  \frac{V_\#(o,2R)}{V_\#(o,R)}
+%  \ge\frac{1}{\kappa}\frac{V_m(o,2R)}{V_m(o,R)}.
+% \]
+
+\fi
+\end{document}
